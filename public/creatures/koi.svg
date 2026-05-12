@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60" width="120" height="60">
+  <!-- Koi fish - top view -->
+  <!-- Body -->
+  <ellipse cx="55" cy="30" rx="40" ry="18" fill="#e8a020"/>
+  <!-- White patches -->
+  <ellipse cx="40" cy="25" rx="15" ry="8" fill="#fff" opacity="0.7"/>
+  <ellipse cx="65" cy="35" rx="12" ry="7" fill="#fff" opacity="0.6"/>
+  <!-- Red patches -->
+  <ellipse cx="50" cy="35" rx="10" ry="6" fill="#d03020" opacity="0.8"/>
+  <ellipse cx="70" cy="24" rx="8" ry="5" fill="#d03020" opacity="0.7"/>
+  <!-- Tail -->
+  <path d="M15 30 Q5 20 0 15 Q8 25 5 30 Q8 35 0 45 Q5 40 15 30Z" fill="#e8a020" opacity="0.9"/>
+  <path d="M15 30 Q5 20 0 15 Q8 25 5 30" fill="#d03020" opacity="0.5"/>
+  <!-- Dorsal fin -->
+  <path d="M45 12 Q50 5 60 13" fill="#c88010" opacity="0.8"/>
+  <!-- Eye -->
+  <circle cx="85" cy="26" r="4" fill="#fff"/>
+  <circle cx="86" cy="26" r="2.5" fill="#1a1a1a"/>
+  <circle cx="87" cy="25" r="1" fill="#fff"/>
+  <!-- Mouth -->
+  <circle cx="96" cy="31" r="1.5" fill="#c07010"/>
+</svg>

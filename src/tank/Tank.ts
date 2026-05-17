@@ -9,6 +9,7 @@ import { Bubble } from '../entities/Bubble';
 import { Food } from '../entities/Food';
 import { randomChance, randomRange } from '../utils/random';
 import type { WorldContext } from '../strategies/interfaces';
+import { getAdapter } from '../platform';
 
 export class Tank {
   config: TankConfig;
@@ -16,6 +17,7 @@ export class Tank {
   mousePosition: Vector2D | undefined;
   bubbleRate = 0.03;
   lightEnabled = true;
+  pixelMode = false;
   private gameLoop: GameLoop;
   private ctx: CanvasRenderingContext2D;
   private canvas: HTMLCanvasElement;
@@ -27,7 +29,7 @@ export class Tank {
   private frameCount = 0;
   private fpsTimer = 0;
 
-  private bgCanvas: HTMLCanvasElement;
+  private bgCanvas: any;
   private bgCtx: CanvasRenderingContext2D;
   bgDirty = true;
 
@@ -38,8 +40,10 @@ export class Tank {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d')!;
 
-    this.bgCanvas = document.createElement('canvas');
-    this.bgCtx = this.bgCanvas.getContext('2d')!;
+    const adapter = getAdapter();
+    const offscreen = adapter.createOffscreenCanvas(canvas.width, canvas.height);
+    this.bgCanvas = offscreen.canvas;
+    this.bgCtx = offscreen.ctx;
 
     this.background = new Background();
     this.lightEffect = new LightEffect();
@@ -51,20 +55,19 @@ export class Tank {
     );
 
     this.resize();
-    this.bindEvents();
   }
 
-  private bindEvents(): void {
-    this.canvas.addEventListener('mousemove', (e) => {
-      this.mousePosition = { x: e.clientX, y: e.clientY };
-    });
-    this.canvas.addEventListener('mouseleave', () => {
-      this.mousePosition = undefined;
-    });
-    this.canvas.addEventListener('click', (e) => {
-      this.waterEffect.addRipple(e.clientX, e.clientY);
-      this.addEntity(new Food({ position: { x: e.clientX, y: e.clientY } }));
-    });
+  handlePointerMove(x: number, y: number): void {
+    this.mousePosition = { x, y };
+  }
+
+  handlePointerLeave(): void {
+    this.mousePosition = undefined;
+  }
+
+  handleClick(x: number, y: number): void {
+    this.waterEffect.addRipple(x, y);
+    this.addEntity(new Food({ position: { x, y } }));
   }
 
   resize(): void {
@@ -139,7 +142,13 @@ export class Tank {
   private render(): void {
     const { ctx, config } = this;
 
+    ctx.imageSmoothingEnabled = !this.pixelMode;
+    if (this.canvas.style) {
+      this.canvas.style.imageRendering = this.pixelMode ? 'pixelated' : 'auto';
+    }
+
     if (this.bgDirty) {
+      this.bgCtx.imageSmoothingEnabled = !this.pixelMode;
       this.background.render(this.bgCtx, config.width, config.height, config.sandHeight);
       this.bgDirty = false;
     }

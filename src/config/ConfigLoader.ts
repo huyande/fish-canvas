@@ -18,6 +18,8 @@ function collectImageSources(config: TankEcosystemConfig): string[] {
     const src = IMAGE_SPECIES_SOURCES[entry.species];
     if (src) sources.push(src);
   }
+  if (config.environment.stoneImage?.src) sources.push(config.environment.stoneImage.src);
+  if (config.environment.plantImage?.src) sources.push(config.environment.plantImage.src);
   return sources;
 }
 
@@ -58,6 +60,9 @@ function populateTank(tank: Tank, config: TankEcosystemConfig): void {
   for (let i = 0; i < config.environment.stoneCount; i++) {
     tank.addEntity(new Stone({
       position: { x: randomRange(50, w - 50), y: h - randomRange(75, 95) },
+      imageSrc: config.environment.stoneImage?.src,
+      imageWidth: config.environment.stoneImage?.width,
+      imageHeight: config.environment.stoneImage?.height,
     }));
   }
 
@@ -65,6 +70,9 @@ function populateTank(tank: Tank, config: TankEcosystemConfig): void {
   for (let i = 0; i < config.environment.plantCount; i++) {
     tank.addEntity(new Plant({
       position: { x: randomRange(30, w - 30), y: h - config.tank.sandHeight },
+      imageSrc: config.environment.plantImage?.src,
+      imageWidth: config.environment.plantImage?.width,
+      imageHeight: config.environment.plantImage?.height,
     }));
   }
 
@@ -98,6 +106,7 @@ export async function loadConfig(config: TankEcosystemConfig, canvas: HTMLCanvas
 
   tank.bubbleRate = config.environment.bubbleRate;
   tank.lightEnabled = config.environment.lightEnabled;
+  tank.pixelMode = config.pixelMode ?? false;
 
   populateTank(tank, config);
   return tank;
@@ -112,6 +121,7 @@ export function rebuildTank(tank: Tank, config: TankEcosystemConfig): void {
   tank.config.sandColor = config.tank.sandColor;
   tank.bubbleRate = config.environment.bubbleRate;
   tank.lightEnabled = config.environment.lightEnabled;
+  tank.pixelMode = config.pixelMode ?? false;
   tank.bgDirty = true;
 
   populateTank(tank, config);

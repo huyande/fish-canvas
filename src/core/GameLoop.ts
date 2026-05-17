@@ -1,3 +1,5 @@
+import { getAdapter } from '../platform';
+
 export class GameLoop {
   private lastTime = 0;
   private animationId = 0;
@@ -10,13 +12,15 @@ export class GameLoop {
 
   start(): void {
     this.running = true;
-    this.lastTime = performance.now();
-    this.tick(this.lastTime);
+    this.lastTime = Date.now();
+    const adapter = getAdapter();
+    this.animationId = adapter.requestAnimationFrame((t) => this.tick(t));
   }
 
   stop(): void {
     this.running = false;
-    cancelAnimationFrame(this.animationId);
+    const adapter = getAdapter();
+    adapter.cancelAnimationFrame(this.animationId);
   }
 
   private tick(currentTime: number): void {
@@ -28,6 +32,7 @@ export class GameLoop {
     this.update(deltaTime);
     this.render();
 
-    this.animationId = requestAnimationFrame((t) => this.tick(t));
+    const adapter = getAdapter();
+    this.animationId = adapter.requestAnimationFrame((t) => this.tick(t));
   }
 }

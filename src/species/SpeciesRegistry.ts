@@ -7,6 +7,11 @@ import { AngelFishShape } from '../strategies/shapes/AngelFishShape';
 import { PufferFishShape } from '../strategies/shapes/PufferFishShape';
 import { ShrimpShape } from '../strategies/shapes/ShrimpShape';
 import { ImageShape } from '../strategies/shapes/ImageShape';
+import { createPixelFish } from '../strategies/shapes/pixels/PixelFish';
+import { createPixelShrimp } from '../strategies/shapes/pixels/PixelShrimp';
+import { createPixelJellyfish } from '../strategies/shapes/pixels/PixelJellyfish';
+import { createPixelCrab } from '../strategies/shapes/pixels/PixelCrab';
+import { createPixelSeahorse } from '../strategies/shapes/pixels/PixelSeahorse';
 import { randomRange } from '../utils/random';
 
 export interface SpeciesDefinition {
@@ -159,6 +164,38 @@ export const SPECIES_REGISTRY: Record<string, SpeciesDefinition> = {
   //     columns: 4,
   //   }),
   // },
+
+  // ──── 像素风生物：PixelShape ────
+
+  pixelFish: {
+    config: { name: '像素鱼', sizeRange: [24, 40], speedRange: [0.8, 1.5], zIndex: 10 },
+    createBehavior: (_size, speed) => new WanderBehavior({ maxSpeed: speed }),
+    createShape: createPixelFish,
+  },
+
+  pixelShrimp: {
+    config: { name: '像素虾', sizeRange: [14, 22], speedRange: [0.2, 0.5], zIndex: 5 },
+    createBehavior: (_size, speed) => new BottomCrawlBehavior({ speed, sandHeight: 80 }),
+    createShape: createPixelShrimp,
+  },
+
+  pixelJellyfish: {
+    config: { name: '像素水母', sizeRange: [20, 32], speedRange: [0.3, 0.6], zIndex: 8 },
+    createBehavior: (_size, speed) => new WanderBehavior({ maxSpeed: speed }),
+    createShape: createPixelJellyfish,
+  },
+
+  pixelCrab: {
+    config: { name: '像素螃蟹', sizeRange: [16, 26], speedRange: [0.2, 0.4], zIndex: 4 },
+    createBehavior: (_size, speed) => new BottomCrawlBehavior({ speed, sandHeight: 80 }),
+    createShape: createPixelCrab,
+  },
+
+  pixelSeahorse: {
+    config: { name: '像素海马', sizeRange: [16, 28], speedRange: [0.4, 0.8], zIndex: 9 },
+    createBehavior: (_size, speed) => new WanderBehavior({ maxSpeed: speed }),
+    createShape: createPixelSeahorse,
+  },
 };
 
 export type SpeciesKey = keyof typeof SPECIES_REGISTRY;

@@ -1,12 +1,23 @@
 import { Entity, type EntityConfig } from './Entity';
 import { randomRange } from '../utils/random';
+import { loadImage } from '../utils/imageLoader';
+
+export interface StoneConfig extends EntityConfig {
+  imageSrc?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+}
 
 export class Stone extends Entity {
   private points: { x: number; y: number }[];
   private color: string;
   private highlightColor: string;
+  private imageSrc?: string;
+  private imageWidth: number;
+  private imageHeight: number;
+  private image: HTMLImageElement | null = null;
 
-  constructor(config: EntityConfig) {
+  constructor(config: StoneConfig) {
     const w = randomRange(20, 60);
     const h = randomRange(15, 35);
     super({
@@ -14,6 +25,10 @@ export class Stone extends Entity {
       size: { width: w, height: h },
       zIndex: 2,
     });
+
+    this.imageSrc = config.imageSrc;
+    this.imageWidth = config.imageWidth ?? w;
+    this.imageHeight = config.imageHeight ?? h;
 
     this.color = `hsl(${randomRange(20, 40)}, ${randomRange(5, 20)}%, ${randomRange(35, 55)}%)`;
     this.highlightColor = `hsl(${randomRange(20, 40)}, ${randomRange(5, 20)}%, ${randomRange(55, 70)}%)`;
@@ -29,16 +44,31 @@ export class Stone extends Entity {
         y: Math.sin(angle) * ry,
       });
     }
+
+    if (this.imageSrc) {
+      loadImage(this.imageSrc).then((img) => { this.image = img; });
+    }
   }
 
-  update(): void {
-    // Static element
-  }
+  update(): void {}
 
   render(ctx: CanvasRenderingContext2D): void {
     ctx.save();
     ctx.translate(this.position.x, this.position.y);
 
+    if (this.image) {
+      const scale = this.size.width / this.imageWidth;
+      const drawW = this.imageWidth * scale;
+      const drawH = this.imageHeight * scale;
+      ctx.drawImage(this.image, -drawW / 2, -drawH / 2, drawW, drawH);
+    } else {
+      this.renderPath(ctx);
+    }
+
+    ctx.restore();
+  }
+
+  private renderPath(ctx: CanvasRenderingContext2D): void {
     ctx.beginPath();
     ctx.moveTo(this.points[0]!.x, this.points[0]!.y);
     for (let i = 1; i < this.points.length; i++) {
@@ -52,7 +82,6 @@ export class Stone extends Entity {
     ctx.fillStyle = this.color;
     ctx.fill();
 
-    // Highlight
     ctx.beginPath();
     ctx.ellipse(
       -this.size.width * 0.1,
@@ -64,7 +93,5 @@ export class Stone extends Entity {
     ctx.fillStyle = this.highlightColor;
     ctx.globalAlpha = 0.4;
     ctx.fill();
-
-    ctx.restore();
   }
 }

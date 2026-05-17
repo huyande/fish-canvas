@@ -1,10 +1,14 @@
 import { Entity, type EntityConfig } from './Entity';
 import { randomRange } from '../utils/random';
+import { loadImage } from '../utils/imageLoader';
 
 export interface PlantConfig extends EntityConfig {
   segments?: number;
   color?: string;
   leafColor?: string;
+  imageSrc?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
 export class Plant extends Entity {
@@ -13,6 +17,10 @@ export class Plant extends Entity {
   private leafColor: string;
   private phase: number;
   private swaySpeed: number;
+  private imageSrc?: string;
+  private imageWidth: number;
+  private imageHeight: number;
+  private image: HTMLImageElement | null = null;
 
   constructor(config: PlantConfig) {
     super({
@@ -26,6 +34,14 @@ export class Plant extends Entity {
     this.leafColor = config.leafColor ?? `hsl(${randomRange(100, 140)}, ${randomRange(40, 70)}%, ${randomRange(35, 50)}%)`;
     this.phase = Math.random() * Math.PI * 2;
     this.swaySpeed = randomRange(0.8, 1.5);
+
+    this.imageSrc = config.imageSrc;
+    this.imageWidth = config.imageWidth ?? this.size.width;
+    this.imageHeight = config.imageHeight ?? this.size.height;
+
+    if (this.imageSrc) {
+      loadImage(this.imageSrc).then((img) => { this.image = img; });
+    }
   }
 
   update(deltaTime: number): void {
@@ -33,6 +49,29 @@ export class Plant extends Entity {
   }
 
   render(ctx: CanvasRenderingContext2D): void {
+    if (this.image && this.image.complete) {
+      this.renderImage(ctx);
+    } else {
+      this.renderPath(ctx);
+    }
+  }
+
+  private renderImage(ctx: CanvasRenderingContext2D): void {
+    const sway = Math.sin(this.phase) * 0.06;
+
+    ctx.save();
+    ctx.translate(this.position.x, this.position.y);
+    ctx.rotate(sway);
+
+    const scale = this.size.height / this.imageHeight;
+    const drawW = this.imageWidth * scale;
+    const drawH = this.imageHeight * scale;
+
+    ctx.drawImage(this.image!, -drawW / 2, -drawH, drawW, drawH);
+    ctx.restore();
+  }
+
+  private renderPath(ctx: CanvasRenderingContext2D): void {
     const segHeight = this.size.height / this.segments;
     let x = this.position.x;
     let y = this.position.y;
@@ -54,7 +93,6 @@ export class Plant extends Entity {
       ctx.strokeStyle = this.color;
       ctx.stroke();
 
-      // Leaves
       if (i > 1 && i % 2 === 0) {
         const leafDir = i % 4 === 0 ? 1 : -1;
         ctx.beginPath();
